@@ -7,7 +7,7 @@ namespace Belensu_Sanin_Final_Maze_Game;
 public class Game
 {
     // Minimum number of safe steps between encounters so gameplay isn't constantly interrupted
-    private const int EncounterCooldownSteps = 3;
+    private const int EncounterCooldownSteps = 6;
 
     private readonly Random _rng = new();
     private Maze _mainDungeon = Maze.CreateMainDungeon();
