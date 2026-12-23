@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Allows running on newer .NET runtimes (e.g. .NET 10) if .NET 8 is not installed -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+</Project>

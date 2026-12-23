@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "63Lz1gYumlU=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\sanin\\Desktop\\Maze Game\\Belensu_Sanin_Final_Maze_Game\\Belensu_Sanin_Final_Maze_Game\\Belensu_Sanin_Final_Maze_Game.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\sanin\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.33\\microsoft.windowsdesktop.app.ref.8.0.33.nupkg.sha512",
+    "C:\\Users\\sanin\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.33\\microsoft.netcore.app.ref.8.0.33.nupkg.sha512",
+    "C:\\Users\\sanin\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.33\\microsoft.aspnetcore.app.ref.8.0.33.nupkg.sha512",
+    "C:\\Users\\sanin\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\8.0.33\\microsoft.netcore.app.host.win-x64.8.0.33.nupkg.sha512"
+  ],
+  "logs": []
+}
