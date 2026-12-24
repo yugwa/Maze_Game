@@ -13,7 +13,7 @@ public class HerbEncounter : Encounter
     {
         Console.Clear();
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine($"=== {Title.ToUpper()} ===");
+        Console.WriteLine($"=== {Title.ToUpperInvariant()} ===");
         Console.ResetColor();
 
         Console.WriteLine("\nSoft light shimmers between the cracked maze stones.");

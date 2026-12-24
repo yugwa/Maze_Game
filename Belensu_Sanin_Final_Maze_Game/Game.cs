@@ -92,7 +92,8 @@ public class Game
             Console.WriteLine("Move: W/A/S/D or Arrows | [I] Satchel & Potions | [Q] Quit              ");
 
             Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine(message.PadRight(Math.Max(78, message.Length)));
+            // Pad to the window width so leftovers of a longer previous message are erased
+            Console.WriteLine(message.PadRight(Math.Max(78, Console.WindowWidth - 1)));
             Console.ResetColor();
             message = "";
 
@@ -175,23 +176,39 @@ public class Game
             _player.Moves++;
             _stepsSinceEncounter++;
 
-            // Gold coin pickup: award gold, clear tile, and skip encounter check on this step
+            // Gold coin pickup: award gold and clear the tile before any encounter can start
             if (targetTile == '$')
             {
                 _player.Gold++;
                 _currentMaze.SetTile(newX, newY, '.');
                 message = $"You collected a gold coin! Total gold: {_player.Gold}";
-                continue; // Prevents a monster from spawning on top of a gold coin
             }
 
-            // Colored key pickup: store key, clear tile, and skip encounter check on this step
+            // Colored key pickup: store the key and clear the tile before any encounter can start
             if (Maze.IsKeyTile(targetTile))
             {
                 string keyName = Maze.GetKeyNameForTile(targetTile);
                 _inventory.AddItem(keyName, 1);
                 _currentMaze.SetTile(newX, newY, '.');
                 message = $"You found the {keyName}! It unlocks the matching door.";
-                continue; // Prevents a monster from spawning on top of a key
+            }
+
+            // Random encounter roll: runs after pickups (so a monster never overlaps gold or keys)
+            // and before special tiles (so notes, cauldrons and portals can be ambushed too)
+            if (_currentMaze.CanTriggerEncounter(newX, newY) && ShouldTriggerEncounter())
+            {
+                _stepsSinceEncounter = 0;
+                Encounter encounter = CreateRandomEncounter();
+                bool survived = encounter.Run(_player, _inventory, _rng);
+                Console.Clear();
+
+                if (!survived)
+                {
+                    return false;
+                }
+
+                // Keep the pickup/door message visible together with the encounter result
+                message = $"{message} Returned after: {encounter.Title}.".TrimStart();
             }
 
             // Alchemist Note clue (N)
@@ -287,26 +304,6 @@ public class Game
                     : "Grand Dungeon Main Exit (E)";
                 reachedExit = true;
                 gameOver = true;
-                continue;
-            }
-
-            // Random encounters only on maps that allow them, respecting cooldown
-            if (_currentMaze.CanTriggerEncounter(newX, newY) && ShouldTriggerEncounter())
-            {
-                _stepsSinceEncounter = 0;
-                Encounter encounter = CreateRandomEncounter();
-                bool survived = encounter.Run(_player, _inventory, _rng);
-                Console.Clear();
-
-                if (!survived)
-                {
-                    gameOver = true;
-                    reachedExit = false;
-                }
-                else
-                {
-                    message = $"Returned after: {encounter.Title}.";
-                }
             }
         }
 

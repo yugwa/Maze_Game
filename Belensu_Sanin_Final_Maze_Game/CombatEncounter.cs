@@ -161,7 +161,7 @@ public class CombatEncounter : Encounter
         if (!player.IsAlive)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"=== DEFEATED BY {_enemy.Name.ToUpper()} ===");
+            Console.WriteLine($"=== DEFEATED BY {_enemy.Name.ToUpperInvariant()} ===");
             Console.ResetColor();
             Console.WriteLine("\nYour magic fades in the cold corridors of the maze...");
             Console.WriteLine("Press any key to continue...");
@@ -193,7 +193,7 @@ public class CombatEncounter : Encounter
     private void DrawHeader(Player player)
     {
         Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine($"=== {Title.ToUpper()} ===");
+        Console.WriteLine($"=== {Title.ToUpperInvariant()} ===");
         Console.ResetColor();
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine($"  Wizard {player.Name}  |  HP: {player.Health}/{player.MaxHealth}  |  MP: {player.Mana}/{player.MaxMana}  |  Shield: {player.Shield}  |  ATK: {player.TotalAttack}");

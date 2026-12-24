@@ -212,13 +212,13 @@ public class Maze
     };
 
     /// <summary>
-    /// Encounters only trigger on maps that allow them and never on special/start/exit tiles.
+    /// Every walkable tile can trigger an encounter except the start (S, or D in the tower) and exit (E).
     /// </summary>
     public bool CanTriggerEncounter(int x, int y)
     {
         if (!AllowEncounters) return false; // Never trigger encounters in the Safe Plaza
         char tile = GetTile(x, y);
-        return tile == '.'; // Only empty path tiles can trigger encounters (never gold or keys)
+        return !IsSolidTile(tile) && !IsExitTile(tile) && !IsReturnPortal(tile) && tile != 'S';
     }
 
     /// <summary>

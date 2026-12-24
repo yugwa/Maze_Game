@@ -20,7 +20,7 @@ public class AlchemyEncounter : Encounter
         {
             Console.Clear();
             Console.ForegroundColor = ConsoleColor.Magenta;
-            Console.WriteLine($"=== {Title.ToUpper()} ===");
+            Console.WriteLine($"=== {Title.ToUpperInvariant()} ===");
             Console.ResetColor();
             Console.WriteLine($"  > {message}\n");
 
