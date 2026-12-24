@@ -11,13 +11,15 @@ internal class Program
     {
         // UTF-8 encoding enables special characters such as Æ and arrow symbols.
         Console.OutputEncoding = Encoding.UTF8;
-        Console.CursorVisible = false;
+        Console.CursorVisible = false; // Hide blinking cursor for a cleaner maze display
 
         try
         {
+            // Create the game controller and start the main game loop
             Game game = new();
             game.Start();
         }
+        // Catch unexpected runtime errors so the console exits gracefully
         catch (Exception ex)
         {
             Console.ResetColor();

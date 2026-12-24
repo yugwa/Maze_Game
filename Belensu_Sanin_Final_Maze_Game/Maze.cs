@@ -73,10 +73,11 @@ public class Maze
             "#.######.#######.###.#.#.#.#.#.#",
             "#.#....#.........#...#.###.#T#.#",
             "#.#.##.###########.#.#.###R###.#",
-            "#...##....$........#.#...$.#..Y#",
+            "#...##....$........#.....$.#..Y#",
             "######.#############.#######.#E#"
         ];
-        return new Maze(MapType.MainDungeon, "GRAND WIZARD DUNGEON", layout, allowEncounters: true, encounterChancePercent: 14);
+        // Low 8% encounter chance so players can explore the maze comfortably
+        return new Maze(MapType.MainDungeon, "GRAND WIZARD DUNGEON", layout, allowEncounters: true, encounterChancePercent: 8);
     }
 
     public static Maze CreateWizardTower()
@@ -87,18 +88,19 @@ public class Maze
             "D#...$...#.....$...#...$#",
             ".#.#####.#.#######.#.##.#",
             ".#.#...#...#..C..#...##.#",
-            "...#.#.#####.###.######.#",
+            ".....#.#####.###.######.#",
             "####.#.....#.#...#....#.#",
             "#..$...###.#.#.###.##.#.#",
             "#.####.#.#.#.#.....##.#.#",
             "#.#....#.#.#.########.#.#",
-            "#.#.##.#.#.#....$...#...#",
+            "#.#.##.#.#......$...#...#", 
             "#...##...#.########.###.#",
             "######.###.#......#...#.#",
             "#..$.......#.####.###.#.#",
             "############.######...#E#"
         ];
-        return new Maze(MapType.WizardTower, "ARCANE WIZARD TOWER", layout, allowEncounters: true, encounterChancePercent: 16);
+        // Even lower 5% encounter chance in the tower
+        return new Maze(MapType.WizardTower, "ARCANE WIZARD TOWER", layout, allowEncounters: true, encounterChancePercent: 5);
     }
 
     public static Maze CreateSafePlaza()
@@ -120,6 +122,7 @@ public class Maze
             "#..#........D........#..#",
             "#########################"
         ];
+        // Safe zone: random encounters are completely disabled here (0%)
         return new Maze(MapType.SafePlaza, "TREASURE VAULT PLAZA (SAFE)", cleanLayout, allowEncounters: false, encounterChancePercent: 0);
     }
 
@@ -174,6 +177,7 @@ public class Maze
         }
     }
 
+    // Walls (#) and fountain water (~, *) block player movement
     public static bool IsSolidTile(char tile)
     {
         return tile is '#' or '~' or '*';
@@ -212,9 +216,9 @@ public class Maze
     /// </summary>
     public bool CanTriggerEncounter(int x, int y)
     {
-        if (!AllowEncounters) return false;
+        if (!AllowEncounters) return false; // Never trigger encounters in the Safe Plaza
         char tile = GetTile(x, y);
-        return tile is '.' or '$';
+        return tile == '.'; // Only empty path tiles can trigger encounters (never gold or keys)
     }
 
     /// <summary>
@@ -258,7 +262,9 @@ public class Maze
                         'y' or 'Y' => ConsoleColor.Yellow,
                         _ => ConsoleColor.White
                     };
-                    Console.Write(tile);
+                    // Walls stay '#' in the map data but are drawn as solid blocks
+                    char displayTile = tile == '#' ? '█' : tile;
+                    Console.Write(displayTile);
                 }
             }
             Console.WriteLine();

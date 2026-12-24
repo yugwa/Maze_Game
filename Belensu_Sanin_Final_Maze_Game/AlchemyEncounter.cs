@@ -15,6 +15,7 @@ public class AlchemyEncounter : Encounter
         string message = "A warm green fire glows beneath a bubbling cauldron. Brew potions if you have ingredients!";
         bool leave = false;
 
+        // Keep showing the brewing menu until the player chooses 0 or Escape
         while (!leave)
         {
             Console.Clear();
@@ -48,7 +49,7 @@ public class AlchemyEncounter : Encounter
             }
             else
             {
-                int idx = input.KeyChar - '1';
+                int idx = input.KeyChar - '1'; // Convert key '1'-'4' to 0-based list index
                 if (idx >= 0 && idx < recipes.Count)
                 {
                     Recipe chosen = recipes[idx];

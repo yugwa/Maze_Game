@@ -52,7 +52,7 @@ public class HerbEncounter : Encounter
 
                 case ConsoleKey.D4:
                 case ConsoleKey.NumPad4:
-                    if (rng.Next(100) < 60)
+                    if (rng.Next(100) < 60) // 60% chance for bonus loot, 40% chance for thorn damage
                     {
                         inventory.AddItem(Inventory.MoonleafHerb, 1);
                         inventory.AddItem(Inventory.CrystalShard, 1);
@@ -79,6 +79,7 @@ public class HerbEncounter : Encounter
         }
     }
 
+    // Pauses briefly so the player can read the outcome before returning to the map
     private static void WaitAndReturn()
     {
         Console.WriteLine("\nPress any key to return to the maze...");

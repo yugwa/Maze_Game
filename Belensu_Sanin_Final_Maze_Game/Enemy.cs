@@ -15,6 +15,7 @@ public class Enemy
     public int GoldReward { get; }
     public string IngredientDrop { get; }
 
+    // Convenience property used to check if the combat loop should continue
     public bool IsAlive => Health > 0;
 
     public Enemy(
@@ -38,6 +39,7 @@ public class Enemy
         IngredientDrop = ingredientDrop;
     }
 
+    // Applies incoming spell damage and clamps HP so it never drops below zero
     public int TakeDamage(int damage)
     {
         int actual = Math.Max(0, damage);
@@ -50,9 +52,9 @@ public class Enemy
     /// </summary>
     public static Enemy CreateRandomEnemy(Random rng)
     {
-        int roll = rng.Next(100);
+        int roll = rng.Next(100); // 0-99 roll determines which monster spawns
 
-        if (roll < 45)
+        if (roll < 45) // 45% chance: weakest enemy (Goblin)
         {
             return new Enemy(
                 name: "Goblin Raider",
@@ -65,7 +67,7 @@ public class Enemy
                 ingredientDrop: Inventory.MoonleafHerb
             );
         }
-        else if (roll < 80)
+        else if (roll < 80) // 35% chance: medium enemy (Slime)
         {
             return new Enemy(
                 name: "Shadow Slime",
@@ -78,7 +80,7 @@ public class Enemy
                 ingredientDrop: Inventory.SlimeGel
             );
         }
-        else
+        else // 20% chance: strongest enemy (Golem)
         {
             return new Enemy(
                 name: "Arcane Golem",

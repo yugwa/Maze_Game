@@ -22,6 +22,7 @@ public class Game
     private int _returnY;
     private string _exitReachedName = "";
 
+    // Outer loop allows replaying a brand-new run after winning or losing
     public void Start()
     {
         bool keepPlaying = true;
@@ -37,6 +38,7 @@ public class Game
         Console.WriteLine("Thank you for playing the Wizard Maze Game! Goodbye.");
     }
 
+    // Resets all three maps, player stats, inventory, and encounter cooldown for a new run
     private void SetupNewGame()
     {
         Console.Clear();
@@ -69,6 +71,7 @@ public class Game
         Console.Clear();
     }
 
+    // Handles keyboard input, map movement, interactions, portals, and random encounters
     private bool RunMainLoop()
     {
         bool gameOver = false;
@@ -172,21 +175,23 @@ public class Game
             _player.Moves++;
             _stepsSinceEncounter++;
 
-            // Gold coin
+            // Gold coin pickup: award gold, clear tile, and skip encounter check on this step
             if (targetTile == '$')
             {
                 _player.Gold++;
                 _currentMaze.SetTile(newX, newY, '.');
                 message = $"You collected a gold coin! Total gold: {_player.Gold}";
+                continue; // Prevents a monster from spawning on top of a gold coin
             }
 
-            // Colored keys
+            // Colored key pickup: store key, clear tile, and skip encounter check on this step
             if (Maze.IsKeyTile(targetTile))
             {
                 string keyName = Maze.GetKeyNameForTile(targetTile);
                 _inventory.AddItem(keyName, 1);
                 _currentMaze.SetTile(newX, newY, '.');
                 message = $"You found the {keyName}! It unlocks the matching door.";
+                continue; // Prevents a monster from spawning on top of a key
             }
 
             // Alchemist Note clue (N)
@@ -308,6 +313,7 @@ public class Game
         return reachedExit;
     }
 
+    // Prints the symbol legend tailored to whichever map the player is currently on
     private void DrawLegendLine()
     {
         if (_currentMaze.Type == MapType.SafePlaza)
@@ -324,6 +330,7 @@ public class Game
         }
     }
 
+    // Displays the early torn note hinting to find the Alchemy Cauldron (C) and Safe Plaza (T)
     private static void ShowAlchemyNoteScreen()
     {
         Console.Clear();
@@ -354,6 +361,7 @@ public class Game
         Console.ReadKey(true);
     }
 
+    // Safe Plaza potion stall & healing fountain menu (free full restore or buy potions)
     private void OpenPotionShopMenu()
     {
         string feedback = "Warm fountain magic flows around you. Rest or buy potions!";
@@ -414,6 +422,7 @@ public class Game
         return $"Purchased 1x {potionName}! Check your satchel with [I].";
     }
 
+    // Safe Plaza weapon forge menu where gold can buy stronger wands/staves
     private void OpenWeaponForgeMenu()
     {
         string feedback = $"Equipped: {_player.WeaponName} (ATK {_player.TotalAttack})";
@@ -465,6 +474,7 @@ public class Game
         return $"Equipped {name}! Your attack power is now {_player.TotalAttack}.";
     }
 
+    // Safe Plaza wardrobe menu to customize the wizard's map symbol and robe color
     private void OpenWardrobeMenu()
     {
         (char Symbol, string Label)[] shapes =
@@ -533,6 +543,7 @@ public class Game
         }
     }
 
+    // Only rolls for a random encounter after the safe cooldown steps have passed
     private bool ShouldTriggerEncounter()
     {
         if (_stepsSinceEncounter < EncounterCooldownSteps)
@@ -544,26 +555,27 @@ public class Game
 
     /// <summary>
     /// Selects randomly between three distinct encounter types:
-    /// Combat (60%), Alchemy Cauldron (22%), and Wild Herb Patch (18%).
+    /// Combat (45%), Alchemy Cauldron (30%), and Wild Herb Patch (25%).
     /// </summary>
     private Encounter CreateRandomEncounter()
     {
         int roll = _rng.Next(100);
-        if (roll < 60)
+        if (roll < 45) // 45% chance: monster battle (reduced from 60%)
         {
             Enemy enemy = Enemy.CreateRandomEnemy(_rng);
             return new CombatEncounter(enemy);
         }
-        else if (roll < 82)
+        else if (roll < 75) // 30% chance: hidden cauldron to brew potions
         {
             return new AlchemyEncounter();
         }
-        else
+        else // 25% chance: glowing herb patch discovery
         {
             return new HerbEncounter();
         }
     }
 
+    // Allows viewing inventory and drinking potions directly while exploring the maze
     private void OpenMazeSatchelMenu()
     {
         bool closed = false;
@@ -613,6 +625,7 @@ public class Game
         }
     }
 
+    // Shows final run summary (victory or defeat) and asks whether to play again
     private bool ShowEndScreen(bool won)
     {
         Console.Clear();

@@ -21,6 +21,7 @@ public class Inventory
     public const string RedKey = "Red Key";
     public const string GoldKey = "Gold Key";
 
+    // Stores item names and quantities using case-insensitive lookup
     private readonly Dictionary<string, int> _items = new(StringComparer.OrdinalIgnoreCase);
 
     public Inventory()
@@ -30,6 +31,7 @@ public class Inventory
         AddItem(MoonleafHerb, 1);
     }
 
+    // Adds quantity to an existing item stack or creates a new entry
     public void AddItem(string itemName, int quantity = 1)
     {
         if (string.IsNullOrWhiteSpace(itemName) || quantity <= 0) return;
@@ -44,16 +46,19 @@ public class Inventory
         }
     }
 
+    // Returns the owned count for an item (0 if not present)
     public int GetCount(string itemName)
     {
         return _items.TryGetValue(itemName, out int count) ? count : 0;
     }
 
+    // Returns true if the player has at least the requested quantity
     public bool HasItem(string itemName, int quantity = 1)
     {
         return GetCount(itemName) >= quantity;
     }
 
+    // Removes items from the satchel and cleans up the key when count reaches zero
     public bool RemoveItem(string itemName, int quantity = 1)
     {
         if (!HasItem(itemName, quantity)) return false;
@@ -183,6 +188,7 @@ public class Inventory
         if (!anyIngredient) Console.WriteLine("  (none)");
     }
 
+    // Returns a single-line count summary shown in the HUD below the maze
     public string GetCompactSummary()
     {
         int totalKeys = GetCount(BlueKey) + GetCount(RedKey) + GetCount(GoldKey);

@@ -6,8 +6,10 @@ namespace Belensu_Sanin_Final_Maze_Game;
 /// </summary>
 public abstract class Encounter
 {
+    // Display title shown at the top of the encounter screen
     public string Title { get; }
 
+    // Protected constructor called by subclasses (Combat, Alchemy, Herb)
     protected Encounter(string title)
     {
         Title = title;

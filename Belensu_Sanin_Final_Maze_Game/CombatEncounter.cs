@@ -5,8 +5,8 @@ namespace Belensu_Sanin_Final_Maze_Game;
 /// </summary>
 public class CombatEncounter : Encounter
 {
-    private const int FrostNovaManaCost = 15;
-    private const int ShieldManaCost = 8;
+    private const int FrostNovaManaCost = 15; // MP required for Frost Nova
+    private const int ShieldManaCost = 8;     // MP required for Arcane Shield
 
     private readonly Enemy _enemy;
 
@@ -20,6 +20,7 @@ public class CombatEncounter : Encounter
         string log = $"{_enemy.Description}";
         bool enemyStunned = false;
 
+        // Main turn-based battle loop continues until either side falls or the player flees
         while (player.IsAlive && _enemy.IsAlive)
         {
             Console.Clear();
@@ -46,7 +47,7 @@ public class CombatEncounter : Encounter
                 case ConsoleKey.D1:
                 case ConsoleKey.NumPad1:
                 {
-                    int dmg = player.TotalAttack + rng.Next(-2, 5);
+                    int dmg = player.TotalAttack + rng.Next(-2, 5); // Free spell with slight random variance
                     _enemy.TakeDamage(dmg);
                     log = $"You cast Firebolt for {dmg} damage!";
                     playerActed = true;
@@ -62,7 +63,7 @@ public class CombatEncounter : Encounter
                     }
                     int dmg = player.TotalAttack + rng.Next(8, 15);
                     _enemy.TakeDamage(dmg);
-                    if (rng.Next(100) < 45)
+                    if (rng.Next(100) < 45) // 45% chance to stun the enemy for one turn
                     {
                         enemyStunned = true;
                         log = $"Frost Nova blasts {_enemy.Name} for {dmg} damage and freezes it solid!";
@@ -105,7 +106,7 @@ public class CombatEncounter : Encounter
                 case ConsoleKey.D5:
                 case ConsoleKey.NumPad5:
                 {
-                    if (rng.Next(100) < 50)
+                    if (rng.Next(100) < 50) // 50% chance to escape combat safely
                     {
                         fled = true;
                     }
@@ -188,6 +189,7 @@ public class CombatEncounter : Encounter
         return true;
     }
 
+    // Displays the player's current HP, MP, shield, and attack at the top of combat
     private void DrawHeader(Player player)
     {
         Console.ForegroundColor = ConsoleColor.Red;
@@ -199,6 +201,7 @@ public class CombatEncounter : Encounter
         Console.WriteLine();
     }
 
+    // Allows drinking a brewed potion during combat without leaving the fight
     private string? OpenPotionMenu(Player player, Inventory inventory)
     {
         List<string> potions = inventory.GetAvailablePotions();

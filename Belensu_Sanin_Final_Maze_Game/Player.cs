@@ -32,8 +32,8 @@ public class Player
     public int PotionsBrewed { get; set; }
     public bool ReadAlchemyNote { get; set; }
 
-    public bool IsAlive => Health > 0;
-    public int TotalAttack => BaseAttack + WeaponAttackBonus + BonusAttack;
+    public bool IsAlive => Health > 0; // True while HP stays above zero
+    public int TotalAttack => BaseAttack + WeaponAttackBonus + BonusAttack; // Combined attack power
 
     public Player(string name, int startX = 0, int startY = 0)
     {
@@ -67,6 +67,7 @@ public class Player
         return remaining;
     }
 
+    // Restores HP up to MaxHealth and returns the actual amount healed
     public int Heal(int amount)
     {
         if (amount <= 0) return 0;
@@ -75,6 +76,7 @@ public class Player
         return Health - before;
     }
 
+    // Restores MP up to MaxMana and returns the actual amount recovered
     public int RestoreMana(int amount)
     {
         if (amount <= 0) return 0;
@@ -83,12 +85,14 @@ public class Player
         return Mana - before;
     }
 
+    // Used by the Safe Plaza healing fountain to refill HP and MP completely
     public void FullRestore()
     {
         Health = MaxHealth;
         Mana = MaxMana;
     }
 
+    // Deducts MP if the player has enough; returns false otherwise
     public bool SpendMana(int amount)
     {
         if (amount < 0 || Mana < amount) return false;
@@ -96,6 +100,7 @@ public class Player
         return true;
     }
 
+    // Deducts gold at Plaza shops if the player can afford the item
     public bool SpendGold(int amount)
     {
         if (amount < 0 || Gold < amount) return false;
@@ -119,6 +124,7 @@ public class Player
         }
     }
 
+    // Equips a newly bought weapon and updates its attack bonus
     public void EquipWeapon(string weaponName, int attackBonus)
     {
         WeaponName = weaponName;

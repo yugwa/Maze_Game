@@ -5,9 +5,9 @@ namespace Belensu_Sanin_Final_Maze_Game;
 /// </summary>
 public class Recipe
 {
-    public string ResultItem { get; }
-    public string EffectDescription { get; }
-    public Dictionary<string, int> Ingredients { get; }
+    public string ResultItem { get; }                     // Name of the potion created
+    public string EffectDescription { get; }              // Short effect text shown in the menu
+    public Dictionary<string, int> Ingredients { get; }   // Required ingredient -> quantity pairs
 
     public Recipe(string resultItem, string effectDescription, Dictionary<string, int> ingredients)
     {
@@ -16,6 +16,7 @@ public class Recipe
         Ingredients = ingredients;
     }
 
+    // Checks whether the player currently owns all required ingredients
     public bool CanCraft(Inventory inventory)
     {
         foreach (var pair in Ingredients)
@@ -28,6 +29,7 @@ public class Recipe
         return true;
     }
 
+    // Consumes required ingredients, adds the brewed potion, and updates stats
     public bool Craft(Inventory inventory, Player player)
     {
         if (!CanCraft(inventory)) return false;
@@ -42,6 +44,7 @@ public class Recipe
         return true;
     }
 
+    // Formats required ingredients as readable text, e.g. "1x Moonleaf Herb + 1x Crystal Shard"
     public string FormatRequirements()
     {
         return string.Join(" + ", Ingredients.Select(p => $"{p.Value}x {p.Key}"));
