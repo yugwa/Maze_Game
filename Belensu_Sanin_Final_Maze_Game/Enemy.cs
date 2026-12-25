@@ -14,6 +14,7 @@ public class Enemy
     public int Attack { get; }
     public int GoldReward { get; }
     public string IngredientDrop { get; }
+    public string AsciiArt { get; } // Picture shown when the monster appears
 
     // Convenience property used to check if the combat loop should continue
     public bool IsAlive => Health > 0;
@@ -26,7 +27,8 @@ public class Enemy
         int maxHealth,
         int attack,
         int goldReward,
-        string ingredientDrop)
+        string ingredientDrop,
+        string asciiArt)
     {
         Name = name;
         Description = description;
@@ -37,6 +39,7 @@ public class Enemy
         Attack = attack;
         GoldReward = goldReward;
         IngredientDrop = ingredientDrop;
+        AsciiArt = asciiArt;
     }
 
     // Applies incoming spell damage and clamps HP so it never drops below zero
@@ -64,7 +67,8 @@ public class Enemy
                 maxHealth: 32,
                 attack: 9,
                 goldReward: 2,
-                ingredientDrop: Inventory.MoonleafHerb
+                ingredientDrop: Inventory.MoonleafHerb,
+                asciiArt: MonsterArt.Goblin
             );
         }
         else if (roll < 80) // 35% chance: medium enemy (Slime)
@@ -77,7 +81,8 @@ public class Enemy
                 maxHealth: 44,
                 attack: 12,
                 goldReward: 3,
-                ingredientDrop: Inventory.SlimeGel
+                ingredientDrop: Inventory.SlimeGel,
+                asciiArt: MonsterArt.Slime
             );
         }
         else // 20% chance: strongest enemy (Golem)
@@ -90,7 +95,8 @@ public class Enemy
                 maxHealth: 62,
                 attack: 16,
                 goldReward: 5,
-                ingredientDrop: Inventory.CrystalShard
+                ingredientDrop: Inventory.CrystalShard,
+                asciiArt: MonsterArt.Golem
             );
         }
     }

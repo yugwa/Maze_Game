@@ -7,7 +7,7 @@ namespace Belensu_Sanin_Final_Maze_Game;
 public class Game
 {
     // Minimum number of safe steps between encounters so gameplay isn't constantly interrupted
-    private const int EncounterCooldownSteps = 6;
+    private const int EncounterCooldownSteps = 5;
 
     private readonly Random _rng = new();
     private Maze _mainDungeon = Maze.CreateMainDungeon();
@@ -20,7 +20,6 @@ public class Game
     private int _stepsSinceEncounter = EncounterCooldownSteps;
     private int _returnX;
     private int _returnY;
-    private string _exitReachedName = "";
 
     // Outer loop allows replaying a brand-new run after winning or losing
     public void Start()
@@ -45,11 +44,20 @@ public class Game
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine("=== WIZARD MAZE & ALCHEMY ===");
         Console.ResetColor();
-        Console.WriteLine("Explore the Grand Dungeon, read notes for clues, find colored keys (b/r/y),");
-        Console.WriteLine("battle monsters for alchemy ingredients, and unlock:");
-        Console.WriteLine("  [W] Wizard Tower (new dungeon map) | [T] Treasure Vault Plaza (safe square!) | [E] Exit\n");
+        Console.WriteLine();
 
-        Console.Write("Enter your wizard's name: ");
+        // Goals and places are listed one per line so they are easy to read
+        Console.WriteLine("  - Explore the Grand Dungeon");
+        Console.WriteLine("  - Read notes for clues");
+        Console.WriteLine("  - Find colored keys (b/r/y)");
+        Console.WriteLine("  - Battle monsters for alchemy ingredients");
+        Console.WriteLine();
+        Console.WriteLine("Places to unlock:");
+        Console.WriteLine("  [W] Wizard Tower (the only exit is inside!)");
+        Console.WriteLine("  [T] Treasure Vault Plaza (safe square!)");
+        Console.WriteLine();
+
+        Console.Write("Tell me your name, wizard! ");
         Console.CursorVisible = true;
         string? nameInput = Console.ReadLine();
         Console.CursorVisible = false;
@@ -64,9 +72,9 @@ public class Game
         _stepsSinceEncounter = EncounterCooldownSteps;
         _returnX = _mainDungeon.StartX;
         _returnY = _mainDungeon.StartY;
-        _exitReachedName = "";
 
-        Console.WriteLine($"\nWelcome, Wizard {_player.Name}! Press any key to enter the dungeon...");
+        Console.WriteLine($"\nWell, let's move on, {_player.Name}! The dungeon has already started...");
+        Console.WriteLine("\nPress any key to start");
         Console.ReadKey(true);
         Console.Clear();
     }
@@ -296,12 +304,9 @@ public class Game
                 continue;
             }
 
-            // Exit (E) — finishes the run from either Main Dungeon or Wizard Tower!
+            // Exit (E) — finishes the run; only the Wizard Tower has one
             if (Maze.IsExitTile(targetTile))
             {
-                _exitReachedName = _currentMaze.Type == MapType.WizardTower
-                    ? "Arcane Wizard Tower Summit (E)"
-                    : "Grand Dungeon Main Exit (E)";
                 reachedExit = true;
                 gameOver = true;
             }
@@ -323,7 +328,7 @@ public class Game
         }
         else
         {
-            Console.WriteLine("Map: N=Note | C=Cauldron | b/r/y=Keys | B/R/Y=Doors | W=Tower | T=Plaza | E=Exit");
+            Console.WriteLine("Map: N=Note | C=Cauldron | b/r/y=Keys | B/R/Y=Doors | W=Tower (exit) | T=Plaza ");
         }
     }
 
@@ -362,6 +367,16 @@ public class Game
     private void OpenPotionShopMenu()
     {
         string feedback = "Warm fountain magic flows around you. Rest or buy potions!";
+        MenuOption[] options =
+        [
+            new('1', "Drink from Fountain  (FREE — Restores full HP & MP)"),
+            new('2', "Buy Health Potion    (2 Gold — Restores 40 HP)"),
+            new('3', "Buy Mana Elixir      (2 Gold — Restores 30 MP)"),
+            new('4', "Buy Shield Ward      (3 Gold — +25 Arcane Shield)"),
+            new('5', "Buy Arcane Power     (4 Gold — +6 Attack Power)"),
+            new('0', "Leave stall")
+        ];
+        int selected = 0;
         bool leave = false;
 
         while (!leave)
@@ -373,15 +388,8 @@ public class Game
             Console.WriteLine($"  Gold: {_player.Gold} | HP: {_player.Health}/{_player.MaxHealth} | MP: {_player.Mana}/{_player.MaxMana}");
             Console.WriteLine($"  > {feedback}\n");
 
-            Console.WriteLine("  [1] Drink from Fountain  (FREE — Restores full HP & MP)");
-            Console.WriteLine("  [2] Buy Health Potion    (2 Gold — Restores 40 HP)");
-            Console.WriteLine("  [3] Buy Mana Elixir      (2 Gold — Restores 30 MP)");
-            Console.WriteLine("  [4] Buy Shield Ward      (3 Gold — +25 Arcane Shield)");
-            Console.WriteLine("  [5] Buy Arcane Power     (4 Gold — +6 Attack Power)");
-            Console.WriteLine("  [0] Leave stall");
-
-            ConsoleKeyInfo key = Console.ReadKey(true);
-            switch (key.KeyChar)
+            selected = Menu.Choose(options, selected);
+            switch (options[selected].Hotkey)
             {
                 case '1':
                     _player.FullRestore();
@@ -402,9 +410,6 @@ public class Game
                 case '0':
                     leave = true;
                     break;
-                default:
-                    if (key.Key == ConsoleKey.Escape) leave = true;
-                    break;
             }
         }
     }
@@ -423,6 +428,14 @@ public class Game
     private void OpenWeaponForgeMenu()
     {
         string feedback = $"Equipped: {_player.WeaponName} (ATK {_player.TotalAttack})";
+        MenuOption[] options =
+        [
+            new('1', "Crystal Staff       (+8 ATK  | 3 Gold)"),
+            new('2', "Dragonbone Rod      (+14 ATK | 5 Gold)"),
+            new('3', "Archmage Scepter    (+22 ATK | 8 Gold)"),
+            new('0', "Leave forge")
+        ];
+        int selected = 0;
         bool leave = false;
 
         while (!leave)
@@ -434,13 +447,8 @@ public class Game
             Console.WriteLine($"  Gold: {_player.Gold} | Current Weapon: {_player.WeaponName} (ATK {_player.TotalAttack})");
             Console.WriteLine($"  > {feedback}\n");
 
-            Console.WriteLine("  [1] Crystal Staff       (+8 ATK  | 3 Gold)");
-            Console.WriteLine("  [2] Dragonbone Rod      (+14 ATK | 5 Gold)");
-            Console.WriteLine("  [3] Archmage Scepter    (+22 ATK | 8 Gold)");
-            Console.WriteLine("  [0] Leave forge");
-
-            ConsoleKeyInfo key = Console.ReadKey(true);
-            switch (key.KeyChar)
+            selected = Menu.Choose(options, selected);
+            switch (options[selected].Hotkey)
             {
                 case '1':
                     feedback = TryBuyWeapon("Crystal Staff", 8, 3);
@@ -453,9 +461,6 @@ public class Game
                     break;
                 case '0':
                     leave = true;
-                    break;
-                default:
-                    if (key.Key == ConsoleKey.Escape) leave = true;
                     break;
             }
         }
@@ -494,6 +499,21 @@ public class Game
             (ConsoleColor.White, "Snow White")
         ];
 
+        // Shapes use the keys 1-6, robe colors use A-F and are shown in their own color
+        List<MenuOption> options = [];
+        for (int i = 0; i < shapes.Length; i++)
+        {
+            string? heading = i == 0 ? "Choose Character Shape:" : null;
+            options.Add(new MenuOption((char)('1' + i), shapes[i].Label, Heading: heading));
+        }
+        for (int i = 0; i < colors.Length; i++)
+        {
+            string? heading = i == 0 ? "\nChoose Robe Color:" : null;
+            options.Add(new MenuOption((char)('A' + i), colors[i].Label, colors[i].Color, heading));
+        }
+        options.Add(new MenuOption('0', "Done & Return to Plaza", Heading: ""));
+
+        int selected = 0;
         bool leave = false;
         while (!leave)
         {
@@ -507,25 +527,10 @@ public class Game
             Console.ResetColor();
             Console.WriteLine();
 
-            Console.WriteLine("Choose Character Shape:");
-            for (int i = 0; i < shapes.Length; i++)
-            {
-                Console.WriteLine($"  [{i + 1}] {shapes[i].Label}");
-            }
+            selected = Menu.Choose(options, selected);
+            char c = options[selected].Hotkey;
 
-            Console.WriteLine("\nChoose Robe Color:");
-            for (int i = 0; i < colors.Length; i++)
-            {
-                Console.ForegroundColor = colors[i].Color;
-                Console.WriteLine($"  [{(char)('A' + i)}] {colors[i].Label}");
-            }
-            Console.ResetColor();
-            Console.WriteLine("\n  [0] Done & Return to Plaza");
-
-            ConsoleKeyInfo input = Console.ReadKey(true);
-            char c = char.ToUpperInvariant(input.KeyChar);
-
-            if (c == '0' || input.Key == ConsoleKey.Escape)
+            if (c == '0')
             {
                 leave = true;
             }
@@ -552,21 +557,21 @@ public class Game
 
     /// <summary>
     /// Selects randomly between three distinct encounter types:
-    /// Combat (45%), Alchemy Cauldron (30%), and Wild Herb Patch (25%).
+    /// Combat (60%), Alchemy Cauldron (20%), and Wild Herb Patch (20%).
     /// </summary>
     private Encounter CreateRandomEncounter()
     {
         int roll = _rng.Next(100);
-        if (roll < 45) // 45% chance: monster battle (reduced from 60%)
+        if (roll < 60) // 60% chance: monster battle
         {
             Enemy enemy = Enemy.CreateRandomEnemy(_rng);
             return new CombatEncounter(enemy);
         }
-        else if (roll < 75) // 30% chance: hidden cauldron to brew potions
+        else if (roll < 80) // 20% chance: hidden cauldron to brew potions
         {
             return new AlchemyEncounter();
         }
-        else // 25% chance: glowing herb patch discovery
+        else // 20% chance: glowing herb patch discovery
         {
             return new HerbEncounter();
         }
@@ -596,28 +601,21 @@ public class Game
 
             List<string> potions = _inventory.GetAvailablePotions();
             Console.WriteLine("\nActions:");
+            List<MenuOption> options = [];
             for (int i = 0; i < potions.Count; i++)
             {
-                Console.WriteLine($"  [{i + 1}] Drink {potions[i]} (x{_inventory.GetCount(potions[i])})");
+                options.Add(new MenuOption((char)('1' + i), $"Drink {potions[i]} (x{_inventory.GetCount(potions[i])})"));
             }
-            Console.WriteLine("  [0] Return to maze");
+            options.Add(new MenuOption('0', "Return to maze"));
 
-            ConsoleKeyInfo input = Console.ReadKey(true);
-            if (input.KeyChar == '0' || input.Key == ConsoleKey.Escape || input.Key == ConsoleKey.I)
+            int selected = Menu.Choose(options, closeKey: ConsoleKey.I); // [I] also closes the satchel
+            if (selected == potions.Count)
             {
                 closed = true;
             }
             else
             {
-                int idx = input.KeyChar - '1';
-                if (idx >= 0 && idx < potions.Count)
-                {
-                    feedback = _inventory.UsePotion(potions[idx], _player);
-                }
-                else
-                {
-                    feedback = "Choose a potion number to drink, or press 0 to return.";
-                }
+                feedback = _inventory.UsePotion(potions[selected], _player);
             }
         }
     }
@@ -625,14 +623,17 @@ public class Game
     // Shows final run summary (victory or defeat) and asks whether to play again
     private bool ShowEndScreen(bool won)
     {
+        const int SummaryLeft = 36; // First column to the right of the widest map
+
         Console.Clear();
         _currentMaze.Draw(_player);
+        ScreenText.WriteBlock(SummaryLeft, 0, BuildRunSummary(), ConsoleColor.Cyan);
         Console.WriteLine();
 
         if (won)
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Congratulations, Wizard {_player.Name}! You escaped via: {_exitReachedName}");
+            Console.WriteLine($"Congratulations, Wizard {_player.Name}! You escaped through the Wizard Tower!");
             Console.ResetColor();
         }
         else
@@ -642,12 +643,31 @@ public class Game
             Console.ResetColor();
         }
 
-        Console.WriteLine($"  Weapon: {_player.WeaponName} (ATK {_player.TotalAttack}) | Look: {_player.AvatarSymbol}");
-        Console.WriteLine($"  Moves: {_player.Moves} | Wall Hits: {_player.WallHits} | Gold: {_player.Gold}");
-        Console.WriteLine($"  Monsters Defeated: {_player.MonstersDefeated} | Potions Brewed: {_player.PotionsBrewed}");
+        Console.WriteLine();
+        MenuOption[] options = [new('R', "Play again"), new('Q', "Exit")];
+        return options[Menu.Choose(options)].Hotkey == 'R';
+    }
 
-        Console.WriteLine("\nPress [R] to play again or any other key to exit.");
-        ConsoleKey key = Console.ReadKey(true).Key;
-        return key == ConsoleKey.R;
+    // Collects all statistics of the finished run, one row per line
+    private List<string> BuildRunSummary()
+    {
+        List<string> rows =
+        [
+            "=== RUN SUMMARY ===",
+            $"Weapon            : {_player.WeaponName} (ATK {_player.TotalAttack})",
+            $"Moves / Wall hits : {_player.Moves} / {_player.WallHits}",
+            $"Gold              : {_player.Gold}",
+            $"Monsters defeated : {_player.MonstersDefeated}",
+            $"Damage dealt      : {_player.DamageDealt}",
+            $"Damage taken      : {_player.DamageTaken}",
+            $"Potions brewed    : {_player.PotionsBrewed}",
+            $"Herbs used        : {_player.HerbsUsed.Values.Sum()}"
+        ];
+
+        foreach (string herb in new[] { Inventory.MoonleafHerb, Inventory.SlimeGel, Inventory.CrystalShard })
+        {
+            rows.Add($"  - {herb,-14}: {_player.HerbsUsed.GetValueOrDefault(herb)}");
+        }
+        return rows;
     }
 }

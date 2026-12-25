@@ -14,6 +14,7 @@ public class AlchemyEncounter : Encounter
         List<Recipe> recipes = Recipe.GetAllRecipes();
         string message = "A warm green fire glows beneath a bubbling cauldron. Brew potions if you have ingredients!";
         bool leave = false;
+        int selected = 0;
 
         // Keep showing the brewing menu until the player chooses 0 or Escape
         while (!leave)
@@ -30,42 +31,31 @@ public class AlchemyEncounter : Encounter
             Console.WriteLine("\n=== AVAILABLE RECIPES ===");
             Console.ResetColor();
 
+            List<MenuOption> options = [];
             for (int i = 0; i < recipes.Count; i++)
             {
                 Recipe recipe = recipes[i];
                 bool canCraft = recipe.CanCraft(inventory);
-                Console.ForegroundColor = canCraft ? ConsoleColor.Green : ConsoleColor.DarkGray;
                 string status = canCraft ? "READY" : "Missing ingredients";
-                Console.WriteLine($"  [{i + 1}] {recipe.ResultItem} ({recipe.EffectDescription})");
-                Console.WriteLine($"      Needs: {recipe.FormatRequirements()}  [{status}]");
+                options.Add(new MenuOption(
+                    (char)('1' + i),
+                    $"{recipe.ResultItem} ({recipe.EffectDescription})\n    Needs: {recipe.FormatRequirements()}  [{status}]",
+                    canCraft ? ConsoleColor.Green : ConsoleColor.DarkGray));
             }
-            Console.ResetColor();
-            Console.WriteLine("\n  [0] Leave the cauldron and return to the maze");
+            options.Add(new MenuOption('0', "Leave the cauldron and return to the maze"));
 
-            ConsoleKeyInfo input = Console.ReadKey(true);
-            if (input.KeyChar == '0' || input.Key == ConsoleKey.Escape)
+            selected = Menu.Choose(options, selected);
+            if (selected == recipes.Count) // The option after the last recipe is "Leave"
             {
                 leave = true;
             }
+            else if (recipes[selected].Craft(inventory, player))
+            {
+                message = $"Sparkles burst from the cauldron! You brewed 1x {recipes[selected].ResultItem}!";
+            }
             else
             {
-                int idx = input.KeyChar - '1'; // Convert key '1'-'4' to 0-based list index
-                if (idx >= 0 && idx < recipes.Count)
-                {
-                    Recipe chosen = recipes[idx];
-                    if (chosen.Craft(inventory, player))
-                    {
-                        message = $"Sparkles burst from the cauldron! You brewed 1x {chosen.ResultItem}!";
-                    }
-                    else
-                    {
-                        message = $"You don't have enough ingredients for {chosen.ResultItem}.";
-                    }
-                }
-                else
-                {
-                    message = "Press a recipe number (1-4) to brew, or 0 to leave.";
-                }
+                message = $"You don't have enough ingredients for {recipes[selected].ResultItem}.";
             }
         }
 

@@ -19,64 +19,60 @@ public class HerbEncounter : Encounter
         Console.WriteLine("\nSoft light shimmers between the cracked maze stones.");
         Console.WriteLine("You notice rare alchemy ingredients growing nearby!\n");
         Console.WriteLine("Which will you gather?");
-        Console.WriteLine("  [1] Moonleaf Herb   (used for Health Potion & Arcane Power Brew)");
-        Console.WriteLine("  [2] Slime Gel       (used for Mana Elixir)");
-        Console.WriteLine("  [3] Crystal Shard   (used for Shield Ward & Arcane Power Brew)");
-        Console.WriteLine("  [4] Search carefully for a hidden bonus (risky: small chance of thorns!)");
+        MenuOption[] options =
+        [
+            new('1', "Moonleaf Herb   (used for Health Potion & Arcane Power Brew)"),
+            new('2', "Slime Gel       (used for Mana Elixir)"),
+            new('3', "Crystal Shard   (used for Shield Ward & Arcane Power Brew)"),
+            new('4', "Search carefully for a hidden bonus (risky: small chance of thorns!)")
+        ];
+        int choice = Menu.Choose(options, canCancel: false);
+        Console.WriteLine();
 
-        while (true)
+        switch (options[choice].Hotkey)
         {
-            ConsoleKey key = Console.ReadKey(true).Key;
-            switch (key)
-            {
-                case ConsoleKey.D1:
-                case ConsoleKey.NumPad1:
-                    inventory.AddItem(Inventory.MoonleafHerb, 1);
-                    Console.WriteLine("\nYou carefully harvested 1x Moonleaf Herb.");
-                    WaitAndReturn();
-                    return true;
+            case '1':
+                inventory.AddItem(Inventory.MoonleafHerb, 1);
+                Console.WriteLine("\nYou carefully harvested 1x Moonleaf Herb.");
+                break;
 
-                case ConsoleKey.D2:
-                case ConsoleKey.NumPad2:
-                    inventory.AddItem(Inventory.SlimeGel, 1);
-                    Console.WriteLine("\nYou bottled 1x Slime Gel.");
-                    WaitAndReturn();
-                    return true;
+            case '2':
+                inventory.AddItem(Inventory.SlimeGel, 1);
+                Console.WriteLine("\nYou bottled 1x Slime Gel.");
+                break;
 
-                case ConsoleKey.D3:
-                case ConsoleKey.NumPad3:
-                    inventory.AddItem(Inventory.CrystalShard, 1);
-                    Console.WriteLine("\nYou pried loose 1x Crystal Shard.");
-                    WaitAndReturn();
-                    return true;
+            case '3':
+                inventory.AddItem(Inventory.CrystalShard, 1);
+                Console.WriteLine("\nYou pried loose 1x Crystal Shard.");
+                break;
 
-                case ConsoleKey.D4:
-                case ConsoleKey.NumPad4:
-                    if (rng.Next(100) < 60) // 60% chance for bonus loot, 40% chance for thorn damage
-                    {
-                        inventory.AddItem(Inventory.MoonleafHerb, 1);
-                        inventory.AddItem(Inventory.CrystalShard, 1);
-                        player.RestoreMana(10);
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine("\nLucky find! You gathered 1x Moonleaf Herb, 1x Crystal Shard, and recovered 10 MP!");
-                        Console.ResetColor();
-                    }
-                    else
-                    {
-                        int dmg = player.TakeDamage(10);
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine($"\nCursed thorns prick your hands! You lose {dmg} HP and leave empty-handed.");
-                        Console.ResetColor();
-                        if (!player.IsAlive)
-                        {
-                            WaitAndReturn();
-                            return false;
-                        }
-                    }
-                    WaitAndReturn();
-                    return true;
-            }
+            case '4':
+                SearchForBonus(player, inventory, rng);
+                break;
         }
+
+        WaitAndReturn();
+        return player.IsAlive; // Thorns can defeat a badly wounded wizard
+    }
+
+    // Risky option: 60% chance for bonus loot, 40% chance for thorn damage
+    private static void SearchForBonus(Player player, Inventory inventory, Random rng)
+    {
+        if (rng.Next(100) < 60)
+        {
+            inventory.AddItem(Inventory.MoonleafHerb, 1);
+            inventory.AddItem(Inventory.CrystalShard, 1);
+            player.RestoreMana(10);
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("\nLucky find! You gathered 1x Moonleaf Herb, 1x Crystal Shard, and recovered 10 MP!");
+        }
+        else
+        {
+            int dmg = player.TakeDamage(10);
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"\nCursed thorns prick your hands! You lose {dmg} HP and leave empty-handed.");
+        }
+        Console.ResetColor();
     }
 
     // Pauses briefly so the player can read the outcome before returning to the map

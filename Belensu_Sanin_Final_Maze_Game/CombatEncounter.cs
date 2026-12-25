@@ -8,6 +8,11 @@ public class CombatEncounter : Encounter
     private const int FrostNovaManaCost = 15; // MP required for Frost Nova
     private const int ShieldManaCost = 8;     // MP required for Arcane Shield
 
+    // Combat screen layout: menu on the left, monster picture on the right
+    private const int ArtLeft = 58;
+    private const int ArtTop = 3;
+    private const int LogWidth = 52;
+
     private readonly Enemy _enemy;
 
     public CombatEncounter(Enemy enemy) : base($"Monster Ambush: {enemy.Name}")
@@ -19,6 +24,17 @@ public class CombatEncounter : Encounter
     {
         string log = $"{_enemy.Description}";
         bool enemyStunned = false;
+        int selected = 0; // Remembers the last action so repeating a spell only needs Enter
+        MenuOption[] actions =
+        [
+            new('1', "Firebolt       (Free magic attack)"),
+            new('2', $"Frost Nova     ({FrostNovaManaCost} MP, strong hit + stun chance)"),
+            new('3', $"Arcane Shield  ({ShieldManaCost} MP, +15 Shield)"),
+            new('4', "Use Potion     (Open satchel)"),
+            new('5', "Flee           (50% chance to escape)")
+        ];
+
+        ShowMonsterIntro();
 
         // Main turn-based battle loop continues until either side falls or the player flees
         while (player.IsAlive && _enemy.IsAlive)
@@ -30,31 +46,33 @@ public class CombatEncounter : Encounter
             Console.WriteLine($"  [{_enemy.Symbol}] {_enemy.Name}  |  HP: {_enemy.Health}/{_enemy.MaxHealth}  |  ATK: {_enemy.Attack}");
             Console.ResetColor();
 
-            Console.WriteLine($"\n  > {log}\n");
-            Console.WriteLine("Choose your action:");
-            Console.WriteLine("  [1] Firebolt       (Free magic attack)");
-            Console.WriteLine($"  [2] Frost Nova     (Costs {FrostNovaManaCost} MP, strong hit + stun chance)");
-            Console.WriteLine($"  [3] Arcane Shield  (Costs {ShieldManaCost} MP, +15 Shield)");
-            Console.WriteLine("  [4] Use Potion     (Open satchel)");
-            Console.WriteLine("  [5] Flee           (50% chance to escape)");
+            ScreenText.WriteBlock(ArtLeft, ArtTop, _enemy.AsciiArt.Split('\n'), _enemy.Color);
 
-            ConsoleKey key = Console.ReadKey(true).Key;
+            // Wrap the battle log so it never runs into the monster picture
+            Console.WriteLine();
+            string prefix = "  > ";
+            foreach (string logRow in ScreenText.Wrap(log, LogWidth))
+            {
+                Console.WriteLine(prefix + logRow);
+                prefix = "    "; // Only the first row gets the arrow
+            }
+            Console.WriteLine();
+            Console.WriteLine("Choose your action:");
+            selected = Menu.Choose(actions, selected, canCancel: false);
             bool playerActed = false;
             bool fled = false;
 
-            switch (key)
+            switch (actions[selected].Hotkey)
             {
-                case ConsoleKey.D1:
-                case ConsoleKey.NumPad1:
+                case '1':
                 {
                     int dmg = player.TotalAttack + rng.Next(-2, 5); // Free spell with slight random variance
-                    _enemy.TakeDamage(dmg);
+                    player.DamageDealt += _enemy.TakeDamage(dmg);
                     log = $"You cast Firebolt for {dmg} damage!";
                     playerActed = true;
                     break;
                 }
-                case ConsoleKey.D2:
-                case ConsoleKey.NumPad2:
+                case '2':
                 {
                     if (!player.SpendMana(FrostNovaManaCost))
                     {
@@ -62,7 +80,7 @@ public class CombatEncounter : Encounter
                         break;
                     }
                     int dmg = player.TotalAttack + rng.Next(8, 15);
-                    _enemy.TakeDamage(dmg);
+                    player.DamageDealt += _enemy.TakeDamage(dmg);
                     if (rng.Next(100) < 45) // 45% chance to stun the enemy for one turn
                     {
                         enemyStunned = true;
@@ -75,8 +93,7 @@ public class CombatEncounter : Encounter
                     playerActed = true;
                     break;
                 }
-                case ConsoleKey.D3:
-                case ConsoleKey.NumPad3:
+                case '3':
                 {
                     if (!player.SpendMana(ShieldManaCost))
                     {
@@ -88,8 +105,7 @@ public class CombatEncounter : Encounter
                     playerActed = true;
                     break;
                 }
-                case ConsoleKey.D4:
-                case ConsoleKey.NumPad4:
+                case '4':
                 {
                     string? usedMessage = OpenPotionMenu(player, inventory);
                     if (usedMessage != null)
@@ -103,8 +119,7 @@ public class CombatEncounter : Encounter
                     }
                     break;
                 }
-                case ConsoleKey.D5:
-                case ConsoleKey.NumPad5:
+                case '5':
                 {
                     if (rng.Next(100) < 50) // 50% chance to escape combat safely
                     {
@@ -117,9 +132,6 @@ public class CombatEncounter : Encounter
                     }
                     break;
                 }
-                default:
-                    log = "Invalid choice. Press 1, 2, 3, 4, or 5.";
-                    break;
             }
 
             if (fled)
@@ -189,6 +201,29 @@ public class CombatEncounter : Encounter
         return true;
     }
 
+    // Shows the monster's picture before the fight so the player sees what they are facing
+    private void ShowMonsterIntro()
+    {
+        Console.Clear();
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine($"=== {Title.ToUpperInvariant()} ===");
+        Console.ResetColor();
+        Console.WriteLine($"  {_enemy.Description}");
+
+        Console.ForegroundColor = _enemy.Color;
+        Console.WriteLine(_enemy.AsciiArt);
+        Console.ResetColor();
+
+        // Drop movement keys still held down from the maze, otherwise the picture is skipped
+        while (Console.KeyAvailable)
+        {
+            Console.ReadKey(true);
+        }
+
+        Console.Write("\nPress any key to fight...");
+        Console.ReadKey(true);
+    }
+
     // Displays the player's current HP, MP, shield, and attack at the top of combat
     private void DrawHeader(Player player)
     {
@@ -216,21 +251,15 @@ public class CombatEncounter : Encounter
             return null;
         }
 
-        Console.WriteLine("\nSelect a potion to drink (or press 0 to cancel):");
+        Console.WriteLine("\nSelect a potion to drink:");
+        List<MenuOption> options = [];
         for (int i = 0; i < potions.Count; i++)
         {
-            Console.WriteLine($"  [{i + 1}] {potions[i]} (x{inventory.GetCount(potions[i])})");
+            options.Add(new MenuOption((char)('1' + i), $"{potions[i]} (x{inventory.GetCount(potions[i])})"));
         }
+        options.Add(new MenuOption('0', "Cancel"));
 
-        ConsoleKeyInfo info = Console.ReadKey(true);
-        if (info.KeyChar == '0') return null;
-
-        int index = info.KeyChar - '1';
-        if (index >= 0 && index < potions.Count)
-        {
-            return inventory.UsePotion(potions[index], player);
-        }
-
-        return null;
+        int index = Menu.Choose(options);
+        return index < potions.Count ? inventory.UsePotion(potions[index], player) : null;
     }
 }

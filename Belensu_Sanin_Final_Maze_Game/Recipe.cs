@@ -37,6 +37,7 @@ public class Recipe
         foreach (var pair in Ingredients)
         {
             inventory.RemoveItem(pair.Key, pair.Value);
+            player.HerbsUsed[pair.Key] = player.HerbsUsed.GetValueOrDefault(pair.Key) + pair.Value;
         }
 
         inventory.AddItem(ResultItem, 1);

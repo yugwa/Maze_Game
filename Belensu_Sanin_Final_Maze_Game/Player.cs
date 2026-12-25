@@ -30,6 +30,9 @@ public class Player
     public int WallHits { get; set; }
     public int MonstersDefeated { get; set; }
     public int PotionsBrewed { get; set; }
+    public int DamageDealt { get; set; }
+    public int DamageTaken { get; private set; } // HP actually lost (damage blocked by the shield is not counted)
+    public Dictionary<string, int> HerbsUsed { get; } = []; // Ingredient name -> amount used for brewing
     public bool ReadAlchemyNote { get; set; }
 
     public bool IsAlive => Health > 0; // True while HP stays above zero
@@ -63,7 +66,9 @@ public class Player
         Shield -= absorbed;
         int remaining = damage - absorbed;
 
+        int healthBefore = Health;
         Health = Math.Max(0, Health - remaining);
+        DamageTaken += healthBefore - Health;
         return remaining;
     }
 

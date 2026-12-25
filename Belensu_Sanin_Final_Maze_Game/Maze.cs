@@ -22,10 +22,25 @@ public enum MapType
 ///   F = Weapon Forge (Safe Plaza)
 ///   A = Costume & Color Wardrobe (Safe Plaza)
 ///   D = Return Portal back to Main Dungeon
-///   E = Exit (bottom row of Main Dungeon & Wizard Tower)
+///   E = Exit (only in the Wizard Tower, bottom row)
 /// </summary>
 public class Maze
 {
+    // Position of the plaza fountain on the map; its tiles are stored as '~' in the layout
+    private const int FountainLeft = 8;
+    private const int FountainTop = 3;
+
+    // Picture drawn over the '~' tiles, one character per tile
+    private static readonly string[] FountainArt =
+    [
+        "  . : .  ",
+        " ' .|. ' ",
+        " :(___): ",
+        " ' | | ' ",
+        "(~~~~~~~)",
+        " \\_____/ "
+    ];
+
     private readonly string[] _initialLayout;
     private char[][] _grid;
 
@@ -51,8 +66,9 @@ public class Maze
 
     public static Maze CreateMainDungeon()
     {
-        // 20 rows x 32 columns — expanded dungeon with note, cauldron, keys, locked doors, portals & bottom-row Main Exit
-        // Keys (b/r/y), Note (N), and Cauldron (C) are all reachable first; B->W, R->T, Y->E are strictly guarded by their doors.
+        // 20 rows x 32 columns — expanded dungeon with note, cauldron, keys, locked doors & portals (no exit here)
+        // Keys (b/r/y), Note (N), and Cauldron (C) are all reachable first; R guards T, while B and Y together
+        // guard W, because the tower holds the only exit of the game.
         string[] layout =
         [
             "S..N...#.....$.....#....y......#",
@@ -62,7 +78,7 @@ public class Maze
             "#.#...$#.#...#.#.#...#.#...#.#.#",
             "#.#.##.#.#####.#.#####.#.#.#...#",
             "#...#..#...$...#.....#...#.###B#",
-            "######.#####.#######.#####.###.#",
+            "######.#####.#######.#####.###Y#",
             "#..b...#...#.#..C..#.#...#.###W#",
             "#.######.#.#.#.###.#.#.#.#.#####",
             "#.#....#.#.#.#...#.#...#.#.#####",
@@ -73,11 +89,11 @@ public class Maze
             "#.######.#######.###.#.#.#.#.#.#",
             "#.#....#.........#...#.###.#T#.#",
             "#.#.##.###########.#.#.###R###.#",
-            "#...##....$........#.....$.#..Y#",
-            "######.#############.#######.#E#"
+            "#...##....$........#.....$.#...#",
+            "######.#############.#######.###"
         ];
-        // Low 8% encounter chance so players can explore the maze comfortably
-        return new Maze(MapType.MainDungeon, "GRAND WIZARD DUNGEON", layout, allowEncounters: true, encounterChancePercent: 8);
+        // 12% encounter chance per step (after the safe cooldown steps set in Game)
+        return new Maze(MapType.MainDungeon, "GRAND WIZARD DUNGEON", layout, allowEncounters: true, encounterChancePercent: 12);
     }
 
     public static Maze CreateWizardTower()
@@ -99,8 +115,8 @@ public class Maze
             "#..$.......#.####.###.#.#",
             "############.######...#E#"
         ];
-        // Even lower 5% encounter chance in the tower
-        return new Maze(MapType.WizardTower, "ARCANE WIZARD TOWER", layout, allowEncounters: true, encounterChancePercent: 5);
+        // 10% encounter chance per step in the tower, the last area before the exit
+        return new Maze(MapType.WizardTower, "ARCANE WIZARD TOWER", layout, allowEncounters: true, encounterChancePercent: 10);
     }
 
     public static Maze CreateSafePlaza()
@@ -111,12 +127,12 @@ public class Maze
             "#########################",
             "#..#.................#..#",
             "#..#.P.............F.#..#",
-            "#.......................#",
-            "#.........#...#.........#",
-            "#..........~~~..........#",
-            "#.........~~*~~.........#",
-            "#..........~~~..........#",
-            "#.........#...#.........#",
+            "#.......~~~~~~~~~.......#",
+            "#.......~~~~~~~~~.......#",
+            "#.......~~~~~~~~~.......#",
+            "#.......~~~~~~~~~.......#",
+            "#.......~~~~~~~~~.......#",
+            "#.......~~~~~~~~~.......#",
             "#.......................#",
             "#..#.C.............A.#..#",
             "#..#........D........#..#",
@@ -262,8 +278,13 @@ public class Maze
                         'y' or 'Y' => ConsoleColor.Yellow,
                         _ => ConsoleColor.White
                     };
-                    // Walls stay '#' in the map data but are drawn as solid blocks
-                    char displayTile = tile == '#' ? '█' : tile;
+                    // Walls and the fountain stay simple in the map data but are drawn as pictures
+                    char displayTile = tile switch
+                    {
+                        '#' => '█',
+                        '~' => FountainArt[row - FountainTop][col - FountainLeft],
+                        _ => tile
+                    };
                     Console.Write(displayTile);
                 }
             }
